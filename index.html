@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budgeteer — Automatic Paycheck Splitter &amp; Financial Wellness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#appMain">Skip to app content</a>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar / Mobile Header -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <a href="#appMain" class="brand" data-jump-view="dashboard" aria-label="Budgeteer home">
+          <svg
+            class="brand-logo"
+            width="42"
+            height="42"
+            viewBox="0 0 48 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Budgeteer wallet logo"
+          >
+            <rect width="48" height="48" rx="12" fill="#132D58" />
+            <rect x="8" y="15" width="32" height="23" rx="4.5" fill="#0B1D3A" stroke="#FFFFFF" stroke-width="2" />
+            <rect x="10" y="17" width="8.5" height="19" rx="2" fill="#1E407A" />
+            <rect x="20" y="17" width="8.5" height="19" rx="2" fill="#059669" />
+            <rect x="30" y="17" width="8" height="19" rx="2" fill="#10B981" />
+            <rect x="33" y="23.5" width="7" height="6" rx="2" fill="#FFFFFF" />
+            <circle cx="36" cy="26.5" r="1.25" fill="#0B1D3A" />
+            <path d="M11 13L18.5 8.5L24.5 11.5L35.5 5.5" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M31.5 5H36.5V10" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <span class="brand-name">Budgeteer</span>
+            <span class="brand-tagline">Your paycheck. Your priorities.</span>
+          </div>
+        </a>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-expanded="false"
+          aria-controls="sidebarNav"
+          aria-label="Toggle navigation"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="App navigation">
+        <div class="nav-group-label">Personal Wallet</div>
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">&#9635;</span>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="split-rules">
+          <span class="nav-icon" aria-hidden="true">&#9881;</span>
+          <span>Auto-Split Rules</span>
+        </button>
+        <button type="button" class="nav-item" data-view="bills">
+          <span class="nav-icon" aria-hidden="true">&#128197;</span>
+          <span>Fixed Bills</span>
+        </button>
+        <button type="button" class="nav-item" data-view="goals">
+          <span class="nav-icon" aria-hidden="true">&#9733;</span>
+          <span>Savings &amp; Perks</span>
+        </button>
+
+        <div class="nav-group-label">Workplace</div>
+        <button type="button" class="nav-item" data-view="employer">
+          <span class="nav-icon" aria-hidden="true">&#127970;</span>
+          <span>Employer HR Portal</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="benefit-status-card">
+          <div class="benefit-pill">Employer-Sponsored</div>
+          <p class="benefit-copy">
+            Active benefit via <strong id="sidebarEmployerName">Harbor Grill &amp; Co.</strong>
+          </p>
+          <div class="benefit-price-row">
+            <span>Your Plan Cost</span>
+            <strong id="sidebarUserCost">$0.00/mo</strong>
+          </div>
+        </div>
+        <div class="security-note">
+          <span class="shield-dot" aria-hidden="true"></span>
+          Bank-grade AES-256 payroll routing
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main App Workspace -->
+    <div class="workspace">
+      <!-- Top App Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Overview</h1>
+          <p id="pageSubtitle" class="topbar-sub">
+            Your paycheck. Your priorities. Your peace of mind.
+          </p>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="account-chip" title="Connected payroll account">
+            <span class="avatar-circle">MS</span>
+            <div class="account-meta">
+              <strong>Maya Santos</strong>
+              <span id="payScheduleBadge">Weekly Payroll • Next: Fri</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="runPaydayBtn">
+            + Receive Paycheck (<span id="topPaycheckAmount">$950</span>)
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Toast Notification -->
+      <div class="toast-banner hidden" id="toastBanner" role="status" aria-live="polite"></div>
+
+      <main id="appMain" class="app-main">
+        <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        <section class="app-view active" id="view-dashboard" aria-label="Dashboard Overview">
+          <!-- Total Balance & Payroll Flow Banner -->
+          <div class="hero-balance-card">
+            <div class="hero-balance-main">
+              <span class="eyebrow-light">Total Protected &amp; Spendable Balance</span>
+              <div class="total-balance-row">
+                <strong class="total-balance" id="totalBalanceDisplay">$2,840.00</strong>
+                <span class="pill-badge-emerald" id="payrollProtectionBadge">
+                  Payroll Pre-Split Active • $0/mo Fee
+                </span>
+              </div>
+              <p class="balance-helper" id="payrollFlowSummary">
+                Every Friday, <strong>$950.00</strong> is split automatically at deposit:
+                <strong>$475.00</strong> Fixed, <strong>$190.00</strong> Savings, <strong>$285.00</strong> Spending.
+              </p>
+            </div>
+
+            <div class="hero-balance-actions">
+              <button type="button" class="btn btn-white" id="openSpendModalBtn">
+                Log Spending Purchase
+              </button>
+              <button type="button" class="btn btn-outline-white" data-jump-view="split-rules">
+                Adjust Split %
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Core Wallet Buckets -->
+          <div class="buckets-grid">
+            <!-- Fixed Expenses Bucket -->
+            <article class="bucket-card bucket-navy">
+              <div class="bucket-head">
+                <div>
+                  <span class="bucket-tag">Bucket 1 • Protected</span>
+                  <h2>Fixed Expenses</h2>
+                </div>
+                <span class="bucket-pct-pill" id="dashFixedPct">50%</span>
+              </div>
+              <div class="bucket-balance" id="dashFixedBalance">$1,245.00</div>
+              <p class="bucket-desc">
+                Reserved first for rent, groceries, utilities, and essential bills before spending starts.
+              </p>
+              <div class="bucket-foot">
+                <span id="upcomingBillsSum">Upcoming bills: $985.00</span>
+                <button type="button" class="link-btn" data-jump-view="bills">Manage Bills &rarr;</button>
+              </div>
+            </article>
+
+            <!-- Savings Bucket -->
+            <article class="bucket-card bucket-emerald">
+              <div class="bucket-head">
+                <div>
+                  <span class="bucket-tag">Bucket 2 • Auto-Vault</span>
+                  <h2>Savings &amp; Safety Net</h2>
+                </div>
+                <span class="bucket-pct-pill" id="dashSavingsPct">20%</span>
+              </div>
+              <div class="bucket-balance" id="dashSavingsBalance">$1,180.00</div>
+              <p class="bucket-desc">
+                Automated emergency buffer, goal vaults, and milestone investment rewards.
+              </p>
+              <div class="bucket-foot">
+                <span id="cryptoPerkSummary">+$20.00 early crypto bonus unlocked</span>
+                <button type="button" class="link-btn" data-jump-view="goals">View Goals &rarr;</button>
+              </div>
+            </article>
+
+            <!-- Spending Money Bucket -->
+            <article class="bucket-card bucket-mint">
+              <div class="bucket-head">
+                <div>
+                  <span class="bucket-tag">Bucket 3 • Guilt-Free</span>
+                  <h2>Spending Money</h2>
+                </div>
+                <span class="bucket-pct-pill" id="dashSpendingPct">30%</span>
+              </div>
+              <div class="bucket-balance" id="dashSpendingBalance">$415.00</div>
+              <p class="bucket-desc">
+                Safe discretionary funds for dining, coffee, and fun—rent &amp; savings stay untouched.
+              </p>
+              <div class="bucket-foot">
+                <span>Protected from bill overdraft</span>
+                <button type="button" class="link-btn" id="quickSpendLink">Spend Safely &rarr;</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Split Distribution + Recent Activity -->
+          <div class="dashboard-lower-grid">
+            <!-- Quick Spend & Allocation Snapshot -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Next Paycheck Breakdown</h3>
+                  <p class="card-sub">Live preview of your next automated deposit</p>
+                </div>
+                <button type="button" class="btn-text" data-jump-view="split-rules">Edit Rules</button>
+              </div>
+
+              <div class="split-bar-container" aria-label="Allocation bar">
+                <div class="split-bar-segment seg-fixed" id="dashBarFixed" style="width: 50%;">50%</div>
+                <div class="split-bar-segment seg-savings" id="dashBarSavings" style="width: 20%;">20%</div>
+                <div class="split-bar-segment seg-spending" id="dashBarSpending" style="width: 30%;">30%</div>
+              </div>
+
+              <div class="breakdown-list" id="dashBreakdownList"></div>
+
+              <div class="quick-spend-panel">
+                <h4>Quick Purchase Simulator (Spending Bucket Only)</h4>
+                <form id="quickSpendForm" class="inline-form">
+                  <input
+                    type="text"
+                    id="spendMerchantInput"
+                    placeholder="e.g., Coffee, Groceries, Movie"
+                    maxlength="40"
+                    required
+                  />
+                  <input
+                    type="number"
+                    id="spendAmountInput"
+                    placeholder="$"
+                    min="1"
+                    max="5000"
+                    step="0.01"
+                    required
+                  />
+                  <button type="submit" class="btn btn-primary">Spend</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Activity Ledger -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Recent Wallet Activity</h3>
+                  <p class="card-sub">Every payroll auto-split, bill payment, and purchase</p>
+                </div>
+                <select id="ledgerFilter" class="select-compact" aria-label="Filter wallet activity">
+                  <option value="all">All Activity</option>
+                  <option value="paycheck">Paycheck Splits</option>
+                  <option value="bill">Fixed Bills</option>
+                  <option value="spending">Spending</option>
+                  <option value="reward">Milestones</option>
+                </select>
+              </div>
+              <ul class="activity-list" id="activityList"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: AUTO-SPLIT RULES -->
+        <section class="app-view" id="view-split-rules" aria-label="Auto-Split Rules">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Configure Paycheck &amp; Auto-Split</h3>
+                  <p class="card-sub">Set how every deposit is divided before it hits your spending card</p>
+                </div>
+                <button type="button" class="btn-text" id="resetSplitRulesBtn">Reset 50/20/30</button>
+              </div>
+
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="rulePaycheckRange">Net Paycheck Amount</label>
+                  <span class="value-badge" id="rulePaycheckBadge">$950.00</span>
+                </div>
+                <div class="input-pair">
+                  <input type="range" id="rulePaycheckRange" min="150" max="5000" step="10" value="950" />
+                  <input type="number" id="rulePaycheckInput" min="50" max="25000" step="10" value="950" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Pay Frequency</label>
+                <div class="frequency-pills" id="ruleFreqPills">
+                  <button type="button" class="freq-btn active" data-freq="weekly" data-periods="52">Weekly (52x/yr)</button>
+                  <button type="button" class="freq-btn" data-freq="biweekly" data-periods="26">Bi-Weekly (26x/yr)</button>
+                  <button type="button" class="freq-btn" data-freq="semimonthly" data-periods="24">Semi-Monthly (24x/yr)</button>
+                  <button type="button" class="freq-btn" data-freq="monthly" data-periods="12">Monthly (12x/yr)</button>
+                </div>
+              </div>
+
+              <div class="b2b2c-toggle-box" id="ruleSponsorBox">
+                <div class="toggle-header">
+                  <div>
+                    <span class="toggle-title">Employer-Sponsored Payroll Auto-Split</span>
+                    <p class="toggle-desc" id="ruleSponsorDesc">
+                      Splits execute automatically on payroll deposit. Worker fee: <strong>$0/mo</strong> (employer covers $3/emp/mo).
+                    </p>
+                  </div>
+                  <label class="switch" aria-label="Toggle employer sponsored payroll split">
+                    <input type="checkbox" id="ruleSponsorToggle" checked />
+                    <span class="slider-switch"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="allocations-box">
+                <div class="allocations-header">
+                  <h4>Bucket Percentages (Auto-Balanced to 100%)</h4>
+                  <div class="preset-btns">
+                    <button type="button" class="preset-chip" data-preset="50,20,30">50/20/30</button>
+                    <button type="button" class="preset-chip" data-preset="60,20,20">60/20/20</button>
+                    <button type="button" class="preset-chip" data-preset="55,25,20">55/25/20</button>
+                  </div>
+                </div>
+
+                <div class="bucket-control">
+                  <div class="bucket-label-row">
+                    <label for="ruleFixedSlider"><span class="dot dot-navy"></span>Fixed Expenses</label>
+                    <span class="bucket-pct" id="ruleFixedPct">50%</span>
+                  </div>
+                  <input type="range" id="ruleFixedSlider" min="10" max="85" value="50" class="range-navy" />
+                </div>
+
+                <div class="bucket-control">
+                  <div class="bucket-label-row">
+                    <label for="ruleSavingsSlider"><span class="dot dot-emerald"></span>Savings</label>
+                    <span class="bucket-pct" id="ruleSavingsPct">20%</span>
+                  </div>
+                  <input type="range" id="ruleSavingsSlider" min="5" max="70" value="20" class="range-emerald" />
+                </div>
+
+                <div class="bucket-control">
+                  <div class="bucket-label-row">
+                    <label for="ruleSpendingSlider"><span class="dot dot-mint"></span>Spending Money</label>
+                    <span class="bucket-pct" id="ruleSpendingPct">30%</span>
+                  </div>
+                  <input type="range" id="ruleSpendingSlider" min="5" max="70" value="30" class="range-mint" />
+                </div>
+              </div>
+
+              <div class="rule-save-row">
+                <button type="button" class="btn btn-primary" id="saveSplitRulesBtn">Save &amp; Apply Split Rules</button>
+                <span class="save-hint">Updates your next paycheck deposit immediately</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Live Deposit Projection</h3>
+                  <p class="card-sub">Per-paycheck and 12-month automated projection</p>
+                </div>
+                <span class="pill-badge-emerald" id="ruleModeBadge">Pre-Split Active</span>
+              </div>
+
+              <div class="visual-summary-grid">
+                <div class="donut-wrapper">
+                  <svg viewBox="0 0 180 180" class="donut-svg" role="img" aria-label="Paycheck split donut chart">
+                    <circle cx="90" cy="90" r="68" fill="none" stroke="#E2E8F0" stroke-width="22" />
+                    <circle id="ruleDonutFixed" cx="90" cy="90" r="68" fill="none" stroke="#132D58" stroke-width="22" stroke-dasharray="427.26" stroke-dashoffset="0" transform="rotate(-90 90 90)" />
+                    <circle id="ruleDonutSavings" cx="90" cy="90" r="68" fill="none" stroke="#059669" stroke-width="22" stroke-dasharray="427.26" stroke-dashoffset="0" transform="rotate(-90 90 90)" />
+                    <circle id="ruleDonutSpending" cx="90" cy="90" r="68" fill="none" stroke="#10B981" stroke-width="22" stroke-dasharray="427.26" stroke-dashoffset="0" transform="rotate(-90 90 90)" />
+                    <text x="90" y="83" text-anchor="middle" class="donut-center-label">Paycheck</text>
+                    <text x="90" y="106" text-anchor="middle" class="donut-center-value" id="ruleDonutCenter">$950</text>
+                  </svg>
+                </div>
+
+                <div class="projection-cards" id="ruleProjectionCards"></div>
+              </div>
+
+              <div class="metrics-strip">
+                <div class="metric-box">
+                  <span class="metric-label">Annual Net Income</span>
+                  <strong class="metric-value" id="ruleAnnualIncome">$49,400</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Annual Auto-Saved</span>
+                  <strong class="metric-value text-emerald" id="ruleAnnualSaved">$9,880</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Your App Cost</span>
+                  <strong class="metric-value text-emerald" id="ruleWorkerFee">$0.00/mo</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: FIXED BILLS -->
+        <section class="app-view" id="view-bills" aria-label="Fixed Bills">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Protected Fixed Bills</h3>
+                  <p class="card-sub">Paid directly from your Fixed Expenses bucket</p>
+                </div>
+                <span class="pill-badge-navy" id="billsBucketPill">Bucket: $1,245.00</span>
+              </div>
+
+              <div class="bills-list" id="billsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Add Essential Monthly Bill</h3>
+                  <p class="card-sub">Ensure upcoming essentials are covered before spending</p>
+                </div>
+              </div>
+
+              <form id="addBillForm" class="stacked-form">
+                <div class="form-group">
+                  <label for="billNameInput">Bill Name</label>
+                  <input type="text" id="billNameInput" placeholder="e.g., Car Insurance" maxlength="40" required />
+                </div>
+                <div class="form-group">
+                  <label for="billAmountInput">Amount ($)</label>
+                  <input type="number" id="billAmountInput" min="1" max="10000" step="0.01" placeholder="145.00" required />
+                </div>
+                <div class="form-group">
+                  <label for="billDueInput">Due Date Label</label>
+                  <input type="text" id="billDueInput" placeholder="e.g., 15th of month" maxlength="25" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Add to Fixed Bills</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SAVINGS, GOALS & PERKS -->
+        <section class="app-view" id="view-goals" aria-label="Savings Goals and Perks">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Savings Vaults &amp; Milestones</h3>
+                  <p class="card-sub">Allocate funds from your Savings bucket toward real targets</p>
+                </div>
+                <span class="pill-badge-emerald" id="goalsBucketPill">Available: $1,180.00</span>
+              </div>
+
+              <div class="goals-list" id="goalsList"></div>
+
+              <form id="addGoalForm" class="inline-form goal-add-form">
+                <input type="text" id="goalTitleInput" placeholder="New goal (e.g., Car Down Payment)" maxlength="36" required />
+                <input type="number" id="goalTargetInput" placeholder="Target $" min="50" max="100000" step="10" required />
+                <button type="submit" class="btn btn-primary">Add Goal</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Milestone Perks &amp; Rewards</h3>
+                  <p class="card-sub">Zero-fee milestone incentives &amp; early adopter bonuses</p>
+                </div>
+              </div>
+
+              <div class="perks-stack">
+                <div class="perk-card perk-active">
+                  <div class="perk-top">
+                    <span class="perk-badge">Unlocked</span>
+                    <strong>+$10 Crypto Welcome Bonus</strong>
+                  </div>
+                  <p>Credited automatically on activation with $0 trade fees when exploring micro-investing.</p>
+                </div>
+
+                <div class="perk-card perk-active">
+                  <div class="perk-top">
+                    <span class="perk-badge">First 10,000 Users</span>
+                    <strong>+$10 Early Adopter Crypto Boost</strong>
+                  </div>
+                  <p>Member #4,218 of 10,000 — bonus held in your long-term savings &amp; rewards vault.</p>
+                </div>
+
+                <div class="perk-card">
+                  <div class="perk-top">
+                    <span class="perk-badge neutral" id="streakBadge">Payday Streak</span>
+                    <strong>Consistent Split Milestone</strong>
+                  </div>
+                  <p>Hit 5 consecutive automated paycheck splits to unlock a congratulatory milestone celebration.</p>
+                  <button type="button" class="btn btn-emerald-soft" id="claimMilestoneBtn">
+                    Simulate Milestone Celebration
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: EMPLOYER HR PORTAL -->
+        <section class="app-view" id="view-employer" aria-label="Employer HR Portal">
+          <div class="employer-hero">
+            <div>
+              <span class="eyebrow-light">B2B2C Employer Benefit Portal</span>
+              <h2>Harbor Grill &amp; Co. — Financial Wellness Plan</h2>
+              <p>
+                Simple, turnkey paycheck auto-splitting at <strong>$3/employee/month</strong> ($0 out-of-pocket for staff).
+              </p>
+            </div>
+            <div class="employer-kpis">
+              <div class="emp-kpi">
+                <span>Active Staff</span>
+                <strong id="empSeatCount">42</strong>
+              </div>
+              <div class="emp-kpi">
+                <span>Monthly Invoice</span>
+                <strong id="empMonthlyCost">$126/mo</strong>
+              </div>
+              <div class="emp-kpi">
+                <span>Adoption Rate</span>
+                <strong>83%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Benefit Cost &amp; Seat Simulator</h3>
+                  <p class="card-sub">Adjust enrolled employees to preview employer cost vs. worker savings</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="empSeatSlider">Enrolled Employees</label>
+                  <span class="value-badge" id="empSeatBadge">42 employees</span>
+                </div>
+                <input type="range" id="empSeatSlider" min="5" max="500" step="1" value="42" />
+              </div>
+
+              <div class="employer-savings-summary" id="empSavingsSummary"></div>
+
+              <div class="payroll-integrations">
+                <h4>Payroll Routing Integrations</h4>
+                <div class="integration-chips">
+                  <span class="int-chip active">Gusto • Connected</span>
+                  <span class="int-chip">ADP Workforce</span>
+                  <span class="int-chip">Paychex</span>
+                  <span class="int-chip">Direct ACH Routing</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Enrolled Team Roster</h3>
+                  <p class="card-sub">Employees using automatic paycheck splitting ($0 worker fee)</p>
+                </div>
+              </div>
+
+              <ul class="roster-list" id="rosterList"></ul>
+
+              <form id="inviteEmployeeForm" class="inline-form">
+                <input type="text" id="inviteNameInput" placeholder="Employee full name" maxlength="40" required />
+                <input type="text" id="inviteRoleInput" placeholder="Role (e.g., Server)" maxlength="30" required />
+                <button type="submit" class="btn btn-primary">Enroll ($3/mo)</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- App Reset Utility (subtle bottom bar inside workspace) -->
+  <footer class="app-footer">
+    <span>Budgeteer App • Bank-level encryption • $0/mo worker cost via employer benefit</span>
+    <div class="app-footer-actions">
+      <a
+        href="https://www.canva.com/design/DAHdLB-sEJE/eDH5RKXfGdYJTa2afY_OhA/edit"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Design Prototype &#8599;
+      </a>
+      <button type="button" class="btn-text" id="resetDemoDataBtn">Reset Demo Wallet</button>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
